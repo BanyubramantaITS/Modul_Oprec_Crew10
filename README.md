@@ -16,20 +16,19 @@ Welcome para intern Crew10 Banyubramanta, ini adalah modul-modul internship untu
 - [Welcome!](#welcome)
   - [Learning Tree](#learning-tree)
   - [Daftar Isi](#daftar-isi)
-- [Ubuntu](#ubuntu)
   - [Prerequisites](#prerequisites)
   - [Install file .iso (Image Ubuntu)](#install-file-iso-image-ubuntu)
   - [Install Rufus](#install-rufus)
     - [Input .iso ke flashdisk](#input-iso-ke-flashdisk)
     - [Restart device dengan kondisi USB plugged in](#restart-device-dengan-kondisi-usb-plugged-in)
   - [Install Ubuntu](#install-ubuntu)
+- [Linux](#linux)
+  - [Mengenal Linux dan Terminal](#mengenal-linux-dan-terminal)
   - [Basic Linux Command](#basic-linux-command)
 - [Git](#git)
   - [Basic git command](#basic-git-command)
 - [ble.sh (autocomplete)](#blesh-autocomplete)
 - [Terminal Emulators](#terminal-emulators)
-
-# Ubuntu
 
 ## Prerequisites
 
@@ -94,6 +93,44 @@ https://www.youtube.com/watch?v=Fjy4gUB_asM
 Kemudian lanjutkan proses instalasi kalian, dan...
 
 **Selesai!** Kalian sekarang bisa switch antara Windows dan Linux setiap kali kalian boot.
+
+# Linux
+
+## Mengenal Linux dan Terminal
+Linux adalah sistem operasi (seperti Windows atau macOS). Ubuntu adalah salah satu distribusi (distro) Linux yang paling populer dan dipakai oleh ROS2.
+
+Terminal adalah jendela tempat kita mengetik perintah teks. Program yang membaca dan menjalankan perintah itu disebut shell, dan shell bawaan Ubuntu adalah bash.
+
+Kenapa memakai terminal, padahal ada tampilan grafis?
+
+  - Cepat dan bisa diulang. Satu baris perintah bisa menggantikan banyak klik, dan bisa disimpan dalam script.
+  - Wajib untuk robot. Robot sering tidak punya layar. Kita mengaksesnya lewat terminal dari jarak jauh (SSH).
+  - Standar di ROS2. Menjalankan node, membuat package, dan build semuanya lewat terminal.
+
+Saat terminal dibuka, akan muncul tampilan seperti ini:
+
+```bash
+dackin@Modern14-C5M:~$
+```
+
+| bagian | makna |
+| --- | --- |
+| dackin | Nama user |
+| Modern14-C5M | Nama Komputer |
+| ~ | Directory saat ini |
+| $ | Tanda siap menerima perintah |
+
+contoh command:
+```bash
+ls -l /home
+```
+
+| bagian | makna |
+| --- | --- |
+| ls | perintah |
+| -l | opsi |
+| /home | argumen |
+
 
 ## Basic Linux Command
 ```bash
