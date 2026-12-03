@@ -238,7 +238,7 @@ ls /dev/ttyACM*          # biasanya /dev/ttyACM0
 Jalankan MAVROS memakai launch file untuk ArduPilot (`apm.launch`):
 
 ```bash
-ros2 launch mavros apm.launch fcu_url:=udp://127.0.0.1:14550@14555
+ros2 launch mavros apm.launch fcu_url:=/dev/ttyACM0:115200
 ```
 
 | Argumen | Arti |
@@ -476,7 +476,7 @@ Build pertama kali butuh beberapa menit. Setelah selesai akan muncul jendela **k
 2. Jalankan **MAVROS** di port 14551 (jangan 14550 karena sudah dipakai QGC):
 
 ```bash
-ros2 launch mavros apm.launch fcu_url:=udp://:14551@
+ros2 launch mavros apm.launch fcu_url:=udp://127.0.0.1:14550@14555
 ```
 
 3. Cek seperti biasa: `ros2 topic echo /mavros/state` harus menampilkan `connected: true`.
