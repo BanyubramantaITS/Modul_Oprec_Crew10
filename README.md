@@ -1,6 +1,6 @@
 # Welcome!
  
-Welcome para intern Crew10 Banyubramanta, ini adalah modul-modul internship untuk mempersiapkan kalian dalam menangani tugas-tugas robotika bawah air..
+Welcome para intern Crew10 Banyubramanta, ini adalah modul-modul internship untuk mempersiapkan kalian dalam menangani tugas-tugas robotika bawah air.
  
 ## Learning Tree
 |Materi|Keterangan|
