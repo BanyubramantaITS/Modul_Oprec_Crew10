@@ -113,3 +113,57 @@ Apa itu Behavior Tree? Behavior Tree merupakan sebuah struktur yang berbentuk *t
 - https://www.behaviortree.dev/docs/category/tutorials-basic
 - https://www.behaviortree.dev/docs/category/tutorials-advanced
 - https://www.behaviortree.dev/docs/category/nodes-library
+
+## Tugas: Simulasi Misi AUV (Safe Patrol & Return-to-Home)
+
+### Deskripsi Misi
+
+Pada wahana AUV Banyubramanta, Behavior Tree tidak hanya digunakan untuk menjalankan misi utama, tetapi juga untuk menjaga keselamatan wahana (*safety gating*) ketika terjadi kondisi darurat atau daya baterai menipis.
+
+Berdasarkan referensi `turtlesim_bt_tutorial`, rancang dan implementasikan Behavior Tree untuk mensimulasikan misi AUV sederhana di Turtlesim dengan urutan prioritas sebagai berikut (dari prioritas tertinggi ke terendah):
+
+1. **Emergency Stop (Kill-Switch)** — Menghentikan seluruh gerakan secara instan saat sinyal darurat aktif.
+2. **Low Battery & Return-to-Home (RTH)** — Menghentikan patroli dan membawa wahana kembali ke titik asal `(5.5, 5.5)` saat baterai kritis.
+3. **Geofence Recovery & Patrol** — Menjalankan patroli di dalam batas arena serta berbalik arah otomatis jika mendekati atau keluar dari batas geofence.
+
+---
+
+### Spesifikasi Fungsional
+
+1. **Prioritas 1 — Safety Gating (`/emergency_stop`)**
+   - Buat node `RosTopicSubNode<std_msgs::msg::Bool>` yang memantau topic `/emergency_stop`.
+   - Kondisi default sebelum ada pesan masuk adalah aman (`false`).
+   - Jika menerima `true`, tree harus langsung membatalkan (*preempt*) aksi yang sedang berjalan (termasuk `RotateTurtle`), mengirim kecepatan nol ke `/turtle1/cmd_vel`, dan mengubah warna pena menjadi **kuning** (`r: 255, g: 255, b: 0`).
+   - Jika kembali menerima `false`, wahana otomatis melanjutkan misi sesuai prioritas berikutnya tanpa perlu menjalankan ulang program.
+
+2. **Prioritas 2 — Pemantauan Baterai & Return-to-Home (`/battery_level`)**
+   - Buat node `RosTopicSubNode<std_msgs::msg::Float32>` yang memantau topic `/battery_level` (rentang `0.0` sampai `100.0`, default awal `100.0`).
+   - Jika nilai baterai `<= 20.0`, wahana harus membatalkan misi patroli, mengubah warna pena menjadi **biru** (`r: 0, g: 120, b: 255`), dan bergerak menuju titik *home* `(5.5, 5.5)`.
+   - Arah hadap menuju titik *home* (`{home_theta}`) dihitung dari `/turtle1/pose` dan diteruskan melalui **Blackboard** ke `RotateTurtle`, kemudian wahana bergerak maju hingga jarak terhadap titik *home* `< 0.5` lalu berhenti di tempat (*idle/surfaced*).
+   - Jika `/battery_level` kembali diisi di atas `20.0` (simulasi pengisian daya), wahana kembali ke mode patroli.
+
+3. **Prioritas 3 — Geofence Patrol & Recovery**
+   - Saat tidak ada *emergency stop* dan baterai `> 20.0`, wahana menjalankan patroli di dalam geofence (`margin="2.0"`) dengan pena **hijau**.
+   - Jika menyentuh atau diteleport keluar batas geofence, wahana mengubah pena menjadi **merah** dan melakukan rotasi kembali ke area aman.
+   - Bungkus aksi `RotateTurtle` dengan minimal satu **Decorator** bawaan BehaviorTree.CPP (misalnya `<Timeout>` atau `<RetryUntilSuccessful>`) di dalam file XML.
+
+---
+
+### Skenario Pengujian
+
+Saat demo atau verifikasi mandiri, jalankan `turtlesim_node` dan `auv_mission_bt`, lalu uji keempat skenario berikut dari terminal lain:
+
+```bash
+# 1. Uji Geofence Recovery (teleport ke dekat dinding)
+ros2 service call /turtle1/teleport_absolute turtlesim/srv/TeleportAbsolute "{x: 10.2, y: 5.5, theta: 0.0}"
+
+# 2. Uji Low Battery -> Return-to-Home (pena biru, menuju 5.5, 5.5)
+ros2 topic pub --once /battery_level std_msgs/msg/Float32 "{data: 15.0}"
+
+# 3. Uji Emergency Stop saat sedang bergerak/berputar (berhenti instan, pena kuning)
+ros2 topic pub --once /emergency_stop std_msgs/msg/Bool "{data: true}"
+
+# 4. Uji Resume setelah Emergency Stop dilepas & baterai terisi kembali
+ros2 topic pub --once /emergency_stop std_msgs/msg/Bool "{data: false}"
+ros2 topic pub --once /battery_level std_msgs/msg/Float32 "{data: 80.0}"
+```
