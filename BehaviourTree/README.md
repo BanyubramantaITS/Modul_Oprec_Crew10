@@ -92,7 +92,7 @@ source install/setup.bash
 ros2 run turtlesim_bt_tutorial turtle_bt
 ```
 
-Turtle akan melaju maju dengan jejak hijau hingga menyentuh batas aman (`margin="2.0"`), mengubah pena menjadi merah, berputar menuju tengah arena memakai action `/turtle1/rotate_absolute`, kembali masuk area aman, mengubah pena kembali hijau, dan melanjutkan patroli.
+Turtle akan langsung menggambar jejak hijau menuju tepi geofence (`margin="2.0"`), berhenti rapi di setiap sudut, berputar 90° berlawanan arah jarum jam memakai action `/turtle1/rotate_absolute`, dan menelusuri patroli persegi secara terus-menerus. Jika turtle diteleport keluar batas geofence, `BoundaryRecovery` otomatis memutarnya kembali masuk ke area aman.
 
 Untuk memantau tree dan nilai Blackboard (`{escape_theta}`) secara langsung di **Groot2**, buka mode **Monitor** lalu hubungkan ke `localhost` port `1667`.
 

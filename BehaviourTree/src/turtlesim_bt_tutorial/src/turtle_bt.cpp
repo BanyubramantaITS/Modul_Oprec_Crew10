@@ -54,19 +54,50 @@ public:
     double margin = 2.0;
     getInput("margin", margin);
 
+    constexpr double kPi = 3.14159265358979323846;
     const auto& p = cached_pose_.value();
     const double min_xy = margin;
     const double max_xy = 11.08 - margin;
+    const double dx = std::cos(p.theta);
+    const double dy = std::sin(p.theta);
 
-    if (p.x > min_xy && p.x < max_xy && p.y > min_xy && p.y < max_xy) {
-      return NodeStatus::SUCCESS;
+    // 1. Deep outside the geofence (e.g., teleported past a wall): turn inward
+    if (p.x > max_xy + 0.5 && dx > -0.5) {
+      setOutput("escape_theta", kPi);
+      return NodeStatus::FAILURE;
+    }
+    if (p.x < min_xy - 0.5 && dx < 0.5) {
+      setOutput("escape_theta", 0.0);
+      return NodeStatus::FAILURE;
+    }
+    if (p.y > max_xy + 0.5 && dy > -0.5) {
+      setOutput("escape_theta", -kPi / 2.0);
+      return NodeStatus::FAILURE;
+    }
+    if (p.y < min_xy - 0.5 && dy < 0.5) {
+      setOutput("escape_theta", kPi / 2.0);
+      return NodeStatus::FAILURE;
     }
 
-    // Point back to center (5.54, 5.54) with a 0.35 rad offset to avoid
-    // bouncing back and forth along the exact same line.
-    const double escape_angle = std::atan2(5.54 - p.y, 5.54 - p.x) + 0.35;
-    setOutput("escape_theta", escape_angle);
-    return NodeStatus::FAILURE;
+    // 2. Approaching a geofence edge: snap 90 deg CCW to trace a clean square
+    if (p.x >= max_xy && dx > 0.1) {
+      setOutput("escape_theta", (p.y >= max_xy) ? kPi : (kPi / 2.0));
+      return NodeStatus::FAILURE;
+    }
+    if (p.y >= max_xy && dy > 0.1) {
+      setOutput("escape_theta", (p.x <= min_xy) ? (-kPi / 2.0) : kPi);
+      return NodeStatus::FAILURE;
+    }
+    if (p.x <= min_xy && dx < -0.1) {
+      setOutput("escape_theta", (p.y <= min_xy) ? 0.0 : (-kPi / 2.0));
+      return NodeStatus::FAILURE;
+    }
+    if (p.y <= min_xy && dy < -0.1) {
+      setOutput("escape_theta", (p.x >= max_xy) ? (kPi / 2.0) : 0.0);
+      return NodeStatus::FAILURE;
+    }
+
+    return NodeStatus::SUCCESS;
   }
 
 private:
