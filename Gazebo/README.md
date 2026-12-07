@@ -37,12 +37,13 @@ sudo apt install ros-jazzy-gz-ros2-control
 Environment utama, biasanya meliputi area bawah air lengkap dengan buoyancy(daya apung) nya.
 
 ### Model
-
-
+<img src="../assets/vaquita_visual.png">
+<img src="../assets/vaquita_collision.png">
 
 #### Link
 
 #### Joint
+<img src="../assets/vaquita_joint.png">
 
 ### Plugin
 
@@ -55,6 +56,30 @@ Environment utama, biasanya meliputi area bawah air lengkap dengan buoyancy(daya
 #### 3. XACRO
 
 ## Praktek
+
+1. **Terminal 1 Gazebo**
+```bash
+export GZ_SIM_SYSTEM_PLUGIN_PATH=$HOME/ardupilot_gazebo/build:${GZ_SIM_SYSTEM_PLUGIN_PATH}
+
+cd ~/WS-ROS2-MINI-ROV
+source install/setup.bash
+ros2 launch banyu_description sim.launch.py
+```
+
+2. **Terminal 2 SITL**
+```bash
+cd ~/ardupilot/ArduSub
+
+sim_vehicle.py -v ArduSub -f vectored --model JSON -L RATBeach --add-param-file=$HOME/repositories/banyubramanta/WS-ROS2-MINI-ROV/src/ROS2_MINI_ROV/banyu_description/config/banyu_ardusub.parm 
+```
+
+3. **Terminal 3 MAVROS**
+```bash
+ros2 launch mavros apm.launch fcu_url:=udp://127.0.0.1:14550@
+```
+
+4. **Terminal 4 Teleop Kalian**
+
 
 ## Tugas
 
