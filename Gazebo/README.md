@@ -333,8 +333,7 @@ Launch file ini memunculkan world, kolam, dan robot vaquita (xacro diubah ke URD
 2. **Terminal 2 SITL**
 ```bash
 cd ~/ardupilot/ArduSub
-
-sim_vehicle.py -v ArduSub -f vectored --model JSON -L RATBeach --add-param-file=$WS/src/ROS2_MINI_ROV/banyu_description/config/banyu_ardusub.parm
+sim_vehicle.py -v ArduSub -f vectored --model JSON -L RATBeach --add-param-file=$HOME/repositories/banyubramanta/WS-ROS2-MINI-ROV/src/ROS2_MINI_ROV/banyu_description/config/banyu_ardusub.parm 
 ```
 - `-f vectored`: frame 6 thruster, sama dengan susunan thruster di xacro.
 - `--model JSON`: SITL tidak memakai fisika bawaannya, tapi menerima data dari Gazebo lewat plugin.
